@@ -1,31 +1,31 @@
 if (process.env.CWA_API_KEY === undefined) {
-    throw new Error("ERR_NEED_API_KEY");
+  throw new Error("ERR_NEED_API_KEY");
 }
 
 if (process.env.MOENV_API_KEY === undefined) {
-    throw new Error("ERR_NEED_API_KEY");
+  throw new Error("ERR_NEED_API_KEY");
 }
 
 async function getMOENVData() {
   const req = await fetch(
-    `https://data.moenv.gov.tw/api/v2/AQX_P_432?api_key=${process.env.MOENV_API_KEY!}`
+    `https://data.moenv.gov.tw/api/v2/AQX_P_432?api_key=${process.env.MOENV_API_KEY!}`,
   );
   const res = await req.json();
   return res;
 }
 
 async function getCWAData() {
-    const req = await fetch(
-        ``
-    )
-    const res = await req.json();
-    return res;
+  const req = await fetch(
+    `https://opendata.cwa.gov.tw/api/v1/rest/datastore/O-A0001-001?Authorization=${process.env.CWA_API_KEY}`,
+  );
+  const res = await req.json();
+  return res;
 }
 
 Bun.serve({
   port: 3000,
   routes: {
-    "/": new Response("This instence is online"),
+    "/": new Response("This server is online"),
     "/moenv": async () => {
       const data: any = await getMOENVData();
       data.records.forEach((i: any) => {
@@ -76,6 +76,13 @@ Bun.serve({
         });
       });
       return Response.json(dataReturn);
+    },
+    "/cwa": async () => {
+      const data: any = await getCWAData();
+      data.records.Station.map((i: any, index: number) => {
+        if (i.StationName === "石牌") console.log(i.WeatherElement.AirTemperature);
+      })
+      return Response.json(data);
     },
   },
 });
